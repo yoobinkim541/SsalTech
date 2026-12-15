@@ -27,11 +27,35 @@ export function rangeOf(monday: Ymd, today = kstToday()): WeekRange {
   return monday > addDays(thisMonday, 7) ? "far" : "current";
 }
 
-/**
- * CDN 캐시 시간. 지난 주는 바뀌지 않고, 다 올라온 주는 12시간,
- * 미등록 날이 있는 주는 3시간마다 다시 받는다.
- */
+/** 캐시 시간(초). 지난 주는 바뀌지 않고, 다 올라온 주는 12시간, 미등록 날이 있는 주는 3시간마다 다시 받는다. */
+function maxAgeOf(week: WeekMenu, range: WeekRange): number {
+  return range === "past" ? 7 * 24 * HOUR : allRegistered(week) ? 12 * HOUR : 3 * HOUR;
+}
+
 export function cacheControl(week: WeekMenu, range: WeekRange): string {
-  const maxAge = range === "past" ? 7 * 24 * HOUR : allRegistered(week) ? 12 * HOUR : 3 * HOUR;
-  return `public, max-age=300, s-maxage=${maxAge}, stale-while-revalidate=${HOUR}`;
+  return `public, max-age=300, s-maxage=${maxAgeOf(week, range)}, stale-while-revalidate=${HOUR}`;
+}
+
+const weeks = new Map<string, { p: Promise<WeekMenu>; until: number }>();
+
+/**
+ * 서버 프로세스 안에 maxAgeOf 만큼 둔 fetchWeek. 앞단에 CDN 캐시가 없어서(hermes 직접 운영) 식단 API와
+ * 같은 시각에 몰리는 알림 요청이 생활관 사이트를 매번 부르지 않게 한다. 같은 주를 동시에 물으면 한 번만 받는다.
+ * 실패하면 남기지 않는다.
+ */
+export function cachedWeek(dorm: Dorm, monday: Ymd): Promise<WeekMenu> {
+  const key = `${dorm}:${monday}`;
+  const hit = weeks.get(key);
+  if (hit && hit.until > Date.now()) return hit.p;
+  const entry = { p: fetchWeek(dorm, monday), until: Date.now() + TIMEOUT_MS };
+  weeks.set(key, entry);
+  entry.p.then(
+    (week) => {
+      entry.until = Date.now() + maxAgeOf(week, rangeOf(monday)) * 1000;
+    },
+    () => {
+      if (weeks.get(key) === entry) weeks.delete(key);
+    },
+  );
+  return entry.p;
 }

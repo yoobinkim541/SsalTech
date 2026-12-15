@@ -32,7 +32,7 @@ import { reportAlarms, syncPushAlarms } from "./webpush";
 import { reportWho } from "@/lib/track";
 import { deliveredAlarms, loadState, saveState, type Alarm, type AppState } from "./store";
 import { Svg } from "./kit";
-import { RateSheet } from "./sheets";
+import { RateSheet, RecruitSheet, markRecruitSeen, shouldRecruit } from "./sheets";
 import { useTheme } from "./theme";
 import { HomeView } from "./views/HomeView";
 import { MenuView } from "./views/MenuView";
@@ -458,6 +458,18 @@ export function MobileApp() {
     rateShown.current = true;
     sheet(<RateSheet dorm={init.dormSel ?? init.s.dorm} date={init.sel} meal={init.meal} />);
   }, [init, sheet]);
+
+  // 웹에서 받은 APK 사용자에게 Play 테스트 참여를 한 번 부탁한다 (온보딩 뒤, 별점 창이 없을 때).
+  const ready = !!S;
+  useEffect(() => {
+    if (!ready || init.rate || !shouldRecruit()) return;
+    const id = window.setTimeout(() => {
+      if (live.current.sheetOn) return;
+      markRecruitSeen();
+      sheet(<RecruitSheet />);
+    }, 1500);
+    return () => window.clearTimeout(id);
+  }, [ready, init.rate, sheet]);
 
   // 시트를 아래로 끌어 닫기 (손잡이, 또는 맨 위까지 올린 내용에서)
   const drag = useRef<{ y0: number; t0: number; dy: number; id: number } | null>(null);

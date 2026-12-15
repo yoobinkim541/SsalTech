@@ -212,11 +212,16 @@ dorm-menu : 서울과기대 생활관 식단 알리미
     https://dorm.ybkim.pe.kr       웹 앱 (설치형 웹 앱, 아이폰은 홈 화면에 추가)
     https://dorm.ybkim.pe.kr/download/android   Android 앱 (내려받기 수를 센 뒤 ssaltech.apk 로)
 
-  web/  (Next.js, Vercel 서울 리전 icn1)
+  web/  (Next.js, hermes 서버에서 next start. 2026-12-15 Vercel에서 옮김)
+    web/deploy/hermes.sh 가 배포한다: 소스를 hermes:~/apps/ssaltech-web 로 올리고 그곳에서
+    빌드한 뒤 systemd 서비스 ssaltech-web(127.0.0.1:47190, web/deploy/ssaltech-web.service)을
+    다시 띄운다. Cloudflare 터널 ybkim-personal 이 dorm.ybkim.pe.kr 로 내보낸다.
+    앞단 CDN 캐시가 없어 식단(주 단위)과 학교 식당 메뉴는 서버 프로세스 안에 아래 시간만큼 둔다
+    (src/lib/site.ts cachedWeek, api/campus). 응답의 Cache-Control 은 브라우저용으로 그대로 둔다.
     src/lib/site.ts    생활관 사이트에서 주 단위로 받기 (항상 월요일)
     src/lib/menu.ts    <table class="chang"> 파싱, 날짜 계산
     src/app/api/menu   GET ?dorm=kb&date=YYYY-MM-DD → 그 주 7일
-                       다 올라온 주는 CDN에 12시간 캐시
+                       다 올라온 주는 12시간 캐시
     src/app/api/notify GET ?dorm&date&meal → 알림 제목·본문 한 끼
                        이미 끝난 밥(퇴장 시각, 마감 알림은 입장 마감)이면 skip:
                        늦게 울린 알림이 지난 메뉴를 띄우지 않는다. 시험 알림은 &test=1
@@ -224,7 +229,7 @@ dorm-menu : 서울과기대 생활관 식단 알리미
     src/app/api/campus GET → 학교 식당 메뉴. ST:Table·ST:Dining 은 학교 메뉴판(Notion
                        공개 페이지)의 컬렉션을 읽어 브랜드·메뉴·가격으로(src/lib/sources/notion.ts),
                        테크노파크 식당은 서울테크노파크 게시판의 주간 식단표 이미지(가격 없음,
-                       src/lib/sources/technopark.ts). 출처마다 따로 실패한다. CDN 6시간 캐시.
+                       src/lib/sources/technopark.ts). 출처마다 따로 실패한다. 6시간 캐시.
     src/app/api/campus/image  GET ?no=8자리 → 테크노파크 식단표 이미지 중계(7일 캐시)
     src/app/api/health GET → 출처마다 읽히는지(생활관 세 곳, 학교 메뉴판 둘, 테크노파크).
                        hub 가 한 시간마다 보고 2회 연속 실패하면 텔레그램으로 알린다.

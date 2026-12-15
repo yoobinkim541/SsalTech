@@ -31,7 +31,6 @@ export function GET(req: NextRequest) {
       clearTimeout(t);
     }
   });
-  const res = NextResponse.redirect(new URL("/ssaltech.apk", req.url), 302);
-  res.headers.set("Cache-Control", "no-store");
-  return res;
+  // 상대 주소로 보낸다: hermes 의 next start 뒤에서는 req.url 호스트가 127.0.0.1 이다.
+  return new NextResponse(null, { status: 302, headers: { Location: "/ssaltech.apk", "Cache-Control": "no-store" } });
 }

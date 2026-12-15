@@ -23,6 +23,7 @@ import { useMobile } from "./app";
 import type { IconName } from "./icons";
 import { haptic } from "./motion";
 import { APK_URL, bridge, nativeInbox } from "./native";
+import { track } from "@/lib/track";
 import { AL, dishes, favorites, hits, useDay, useWeeks, type AppState } from "./store";
 import { Ico, Icon, Mascot, RateBlock, st, useBannerGo, type Banner } from "./kit";
 
@@ -394,6 +395,82 @@ export function AppSheet() {
           SsalTech.apk 내려받기
         </a>
       )}
+    </>
+  );
+}
+
+// ---------- Play 테스터 모집 ----------
+
+/** Play 비공개 테스트가 열렸는지. 심사가 끝나 참여 링크가 열리면 true 로 바꿔 배포한다. */
+export const RECRUIT_OPEN = false;
+const RECRUIT_SEEN = "ssaltech_recruit_seen";
+const RECRUIT_GROUP = "https://groups.google.com/g/ssaltech-testers";
+const RECRUIT_OPTIN = "https://play.google.com/apps/testing/kr.pe.ybkim.ssaltech";
+
+/** 웹에서 받은 APK(앱 안 업데이트가 있는 빌드)를 쓰고, 아직 안내를 못 봤으면 true. Play 판에는 update() 가 없다. */
+export function shouldRecruit(): boolean {
+  if (!RECRUIT_OPEN || typeof bridge()?.update !== "function") return false;
+  try {
+    return localStorage.getItem(RECRUIT_SEEN) === null;
+  } catch {
+    return false;
+  }
+}
+
+export function markRecruitSeen() {
+  try {
+    localStorage.setItem(RECRUIT_SEEN, String(Date.now()));
+  } catch {}
+}
+
+/** APK 사용자에게 Google Play 정식 등록을 위한 비공개 테스트 참여를 부탁한다. */
+export function RecruitSheet() {
+  const { closeSheet } = useMobile();
+  const steps: [string, string, string?][] = [
+    ["테스터 그룹 가입", "Google 계정으로 그룹에 가입해요 (메일은 오지 않아요)", RECRUIT_GROUP],
+    ["테스터 되기", "Play 테스트 페이지에서 [테스터 되기]를 눌러요", RECRUIT_OPTIN],
+    ["Play에서 업데이트", "Play 스토어에서 SsalTech를 업데이트해요. 식당·알림 설정은 그대로 남아요"],
+  ];
+  return (
+    <>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
+        <img src="/assets/icon-192.png" alt="SsalTech 앱 아이콘" width={56} height={56} style={{ borderRadius: 14 }} />
+        <div>
+          <h3>Google Play 정식 등록을 도와주세요 🙏</h3>
+          <p className="sd" style={{ marginTop: 2 }}>
+            Play에 올리려면 테스터 12명이 14일 동안 참여해야 해요
+          </p>
+        </div>
+      </div>
+      <p className="sub" style={{ marginTop: 12, fontSize: 14, color: "var(--ink2)" }}>
+        지금 쓰는 앱 그대로 참여만 해 주시면 돼요. 도와주시면 더 좋은 서비스가 되도록 노력하겠습니다!
+      </p>
+      {steps.map(([t, d, href], i) => (
+        <div className="lr" key={t}>
+          <span className="sq" style={{ fontWeight: 700, color: "var(--brand)" }}>
+            {i + 1}
+          </span>
+          <p>
+            {href ? (
+              <a href={href} target="_blank" rel="noopener" onClick={() => track("recruit", { step: i + 1 })} style={{ color: "var(--brand)", fontWeight: 700 }}>
+                {t} ›
+              </a>
+            ) : (
+              t
+            )}
+            <small>{d}</small>
+          </p>
+        </div>
+      ))}
+      <div className="my-lo">
+        <button className="my-cn press" onClick={closeSheet}>
+          나중에
+        </button>
+        <a className="cta press" href={RECRUIT_GROUP} target="_blank" rel="noopener" onClick={() => track("recruit", { step: 1 })} style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>
+          참여하기
+        </a>
+      </div>
     </>
   );
 }

@@ -1,0 +1,18 @@
+[Unit]
+Description=SsalTech web (dorm.ybkim.pe.kr, Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/apps/ssaltech-web
+Environment=NODE_ENV=production
+Environment=PATH=/home/ubuntu/apps/ssaltech-web/node/bin:/usr/bin:/bin
+ExecStart=/home/ubuntu/apps/ssaltech-web/node/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 47190
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

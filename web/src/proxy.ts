@@ -11,8 +11,9 @@ export function proxy(req: NextRequest) {
   if (req.headers.get("sec-fetch-dest") !== "document" || BOT_UA.test(req.headers.get("user-agent") ?? "")) return NextResponse.next();
   const [, , dorm, date, meal] = req.nextUrl.pathname.split("/");
   if (!isDorm(dorm) || !isYmd(date) || !isMeal(meal)) return NextResponse.next();
-  const to = new URL("/", req.nextUrl);
-  to.search = "";
+  // hermes 의 next start 는 nextUrl 호스트를 127.0.0.1 로 둔다. 터널이 넘겨준 Host 로 바로잡는다.
+  const host = req.headers.get("host");
+  const to = new URL("/", host ? `${req.nextUrl.protocol}//${host}` : req.nextUrl);
   to.searchParams.set("dorm", dorm);
   to.searchParams.set("date", date);
   to.searchParams.set("meal", meal);

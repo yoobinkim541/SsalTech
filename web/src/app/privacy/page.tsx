@@ -104,8 +104,8 @@ export default function PrivacyPage() {
         <h2>4. 맡기는 곳과 제3자</h2>
         <p>서비스는 정보를 팔거나 광고에 쓰지 않습니다. 서비스를 돌리는 데 아래 업체를 씁니다.</p>
         <ul>
-          <li>Vercel Inc. — 웹 사이트와 식단 API 호스팅</li>
-          <li>Cloudflare, Inc. — 통계·푸시 서버(hub.ybkim.pe.kr) 앞단 연결, 국가 판별</li>
+          <li>Oracle Corporation(Oracle Cloud 서울 리전) — 웹 사이트, 식단 API, 통계·푸시 서버를 돌리는 서버</li>
+          <li>Cloudflare, Inc. — 웹 사이트와 통계·푸시 서버(hub.ybkim.pe.kr) 앞단 연결, 국가 판별</li>
           <li>Google(Firebase Cloud Messaging), Apple, Mozilla 등 브라우저 푸시 서비스 — 웹 푸시 전달 (켠 경우)</li>
           <li>jsDelivr — 글꼴 파일 전송</li>
           <li>Kakao Corp. — 카카오톡으로 공유할 때만 공유 기능(Kakao SDK) 불러오기</li>

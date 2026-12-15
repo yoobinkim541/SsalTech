@@ -1,5 +1,5 @@
 import { MEALS, MEAL_NAME, addDays, dayEndsAt, dormOf, hoursOf, isDorm, isMeal, isYmd, kstToday, mealEndsAt, menuItems, mondayOf, rateDishes, shortDate, weekday, type Dorm, type Meal, type Ymd } from "@/lib/menu";
-import { fetchWeek, rangeOf } from "@/lib/site";
+import { cachedWeek, rangeOf } from "@/lib/site";
 
 const FAV_MAX = 50;
 const CACHE_S = 600;
@@ -51,7 +51,7 @@ export async function GET(req: Request) {
   }
 
   try {
-    const day = (await fetchWeek(dorm, monday)).days[(weekday(date) + 6) % 7];
+    const day = (await cachedWeek(dorm, monday)).days[(weekday(date) + 6) % 7];
     if (favs.length) {
       if (!day.registered) return Response.json({ skip: true }, { headers });
       const want = new Set(favs.map(norm));
@@ -92,7 +92,7 @@ async function rateNote(dorm: Dorm, date: Ymd, meal: Meal, now: number, test: bo
   const skip = (s: number) => Response.json({ skip: true }, { headers: { "Cache-Control": `public, max-age=60, s-maxage=${s}` } });
   if ((!test && until <= now) || rangeOf(mondayOf(date)) === "far") return skip(CACHE_S);
   try {
-    const day = (await fetchWeek(dorm, mondayOf(date))).days[(weekday(date) + 6) % 7];
+    const day = (await cachedWeek(dorm, mondayOf(date))).days[(weekday(date) + 6) % 7];
     const items = day.registered ? rateDishes(day.meals[meal]) : [];
     if (!items.length) return skip(CACHE_S);
     const ttl = Math.max(0, Math.min(CACHE_S, Math.floor((until - now) / 1000)));
