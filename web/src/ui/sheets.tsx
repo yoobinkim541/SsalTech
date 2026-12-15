@@ -402,7 +402,7 @@ export function AppSheet() {
 // ---------- Play 테스터 모집 ----------
 
 /** Play 비공개 테스트가 열렸는지. 심사가 끝나 참여 링크가 열리면 true 로 바꿔 배포한다. */
-export const RECRUIT_OPEN = false;
+export const RECRUIT_OPEN = true;
 const RECRUIT_SEEN = "ssaltech_recruit_seen";
 const RECRUIT_GROUP = "https://groups.google.com/g/ssaltech-testers";
 const RECRUIT_OPTIN = "https://play.google.com/apps/testing/kr.pe.ybkim.ssaltech";
