@@ -1,311 +1,141 @@
-dorm-menu : 서울과기대 생활관 식단 알리미
-==========================================
+<p align="center">
+  <img src="web/public/assets/icon-192.png" alt="SsalTech" width="96" height="96">
+</p>
 
-생활관 홈페이지의 식단표를 받아 학사별 메뉴를 일/주/월 단위로
-터미널에 보여 주고, 내가 정한 규칙("내일 아침 메뉴를 매일 21:00에")
-에 맞춰 알림을 띄운다. 알림은 학교 서버의 PuTTY 창과 내 PC
-(Windows 알림) 양쪽으로 받을 수 있다.
+<h1 align="center">SsalTech</h1>
 
-전부 C로 작성했다. HTTPS는 함께 넣은 BearSSL 라이브러리로 직접
-처리하므로 curl 같은 외부 프로그램이 필요 없다.
+<p align="center">
+  서울과학기술대학교 생활관·학교 식당 메뉴를 한눈에 보고, 정한 시각에 알림으로 받는 앱
+</p>
 
+<p align="center">
+  <a href="https://dorm.ybkim.pe.kr">웹 앱</a> ·
+  <a href="https://dorm.ybkim.pe.kr/download/android">Android APK</a> ·
+  <a href="https://dorm.ybkim.pe.kr/privacy">개인정보처리방침</a>
+</p>
 
-1. 빌드
--------
+<p align="center">
+  <img src="web/public/assets/screens/narrow-390x844.png" alt="SsalTech 휴대폰 화면" width="280">
+</p>
 
-    make             처음에는 BearSSL도 함께 컴파일 (조금 걸림)
-    make install     ~/bin/dorm-menu 로 복사
-    make clean       우리 코드 빌드 결과만 지우기
-    make distclean   BearSSL 빌드 결과(build/)까지 지우기
+> 학교나 생활관이 만든 공식 앱이 아닙니다. 식단은 생활관·학교 홈페이지에 올라온 내용을 그대로 보여 줍니다.
 
+## 기능
 
-2. 사용법
----------
+- **세 생활관 식당**: KB학사(불암·KB·창명), 성림학사(성림·누리), 수림학사의 오늘·주간·월간 식단
+- **학교 식당**: ST:Table, ST:Dining 메뉴와 가격, 서울테크노파크 주간 식단표, 지금 열린 식당
+- **알림**: "내일 아침 메뉴를 매일 21:00에", 입장 마감 N분 전, 즐겨찾는 메뉴가 나오는 날, 밥 먹은 뒤 별점 요청
+- **알레르기 표시**: 메뉴 이름으로 짐작한 알레르기 유발 식품 강조
+- **별점과 공유**: 메뉴별 별점, 카카오톡·인스타그램 스토리 공유 이미지
+- **휴대폰·데스크톱 화면**: 폭 1024px 이상이면 데스크톱 화면, 다크 모드 지원
 
-    dorm-menu                    오늘 식단
-    dorm-menu week               이번 주 (월~일)
-    dorm-menu month              이번 달 (올라온 주까지)
-    dorm-menu next               다음 밥
-    dorm-menu --dorm surim week  학사 지정
-    dorm-menu -D 2026-11-25      다른 날짜 기준으로 보기
-    dorm-menu -r today           저장된 식단 무시하고 새로 받기
+## 설치
 
-    dorm-menu show 내일 점심      오늘|내일 아침|점심|저녁 메뉴
+| 기기 | 방법 | 알림 |
+|---|---|---|
+| Android | [APK 내려받기](https://dorm.ybkim.pe.kr/download/android). Google Play 출시 준비 중 | 앱이 기기에서 정확한 시각에 울림 |
+| iPhone (iOS 16.4+) | Safari에서 열고 공유 → 홈 화면에 추가 | 웹 푸시 |
+| PC·그 밖의 브라우저 | [dorm.ybkim.pe.kr](https://dorm.ybkim.pe.kr) | 웹 푸시 |
 
-    dorm-menu alarm add 내일 아침 21:00 surim
-                                 매일 21:00에 내일 아침 메뉴를 알림
-    dorm-menu alarm add 오늘 점심 10:30 kb
-    dorm-menu help               사용 설명서 (-h 도 같음)
-    dorm-menu alarm list         알림 규칙 보기 (번호 포함)
-    dorm-menu alarm del 2        2번 규칙 지우기
+## 구조
 
-    dorm-menu daemon             상주 모드 시작 (백그라운드)
-    dorm-menu daemon -f          상주 모드를 터미널에서 실행
-                                 (Ctrl+C로 끝)
-    dorm-menu stop               상주 모드 끝내기
+```mermaid
+flowchart LR
+  subgraph 출처
+    H[생활관 식단 사이트]
+    N[학교 메뉴판 Notion]
+    T[서울테크노파크 게시판]
+  end
+  subgraph hermes 서버
+    W[web: Next.js<br/>ssaltech-web]
+    B[ybkim-hub<br/>통계·웹 푸시·관리]
+  end
+  CF[Cloudflare 터널]
+  H & N & T --> W
+  CF --> W & B
+  A[Android 앱<br/>WebView + AlarmManager] -->|화면·/api/notify| CF
+  P[브라우저 / PWA] --> CF
+  B -->|웹 푸시| P
+```
 
-  학사 값
-    kb        KB학사 식당 (불암, KB, 창명)
-    sunglim   성림학사 식당 (성림, 누리)
-    surim     수림학사 식당
+| 경로 | 내용 |
+|---|---|
+| `web/` | Next.js 웹 앱과 API (`/api/menu`, `/api/notify`, `/api/campus`, `/api/health`). 화면은 Android 앱도 함께 쓴다 |
+| `android/` | WebView 앱. 알림 예약(AlarmManager), 공유, 앱 안 업데이트(웹 배포판) |
+| `Source/` 외 | 처음 만든 터미널용 C 프로그램 `dorm-menu` ([docs/cli.md](docs/cli.md)) |
+| [docs/architecture.md](docs/architecture.md) | 파일별 역할, 캐시, 알림 흐름, 통계 이벤트 |
 
+통계·웹 푸시 서버(ybkim-hub)는 별도 저장소다.
 
-3. 설정 파일 dorm_menurc
------------------------
+## 개발
 
-  실행 파일(dorm-menu)과 같은 폴더의 dorm_menurc 를 읽는다.
-  어느 폴더에서 실행해도, 상주 모드에서도 같은 파일을 쓴다.
+필요한 것: Node.js 20.9 이상, Android 앱은 JDK 17과 Android SDK.
 
-    dorm = kb            기본 학사
-    # tty = /dev/pts/3   알림 보낼 터미널을 고정할 때만
+```sh
+cd web
+npm install
+npm run dev          # http://localhost:3000
+npm run typecheck
+```
 
-  줄이 없거나 파일이 없으면 기본값(kb)이다. 알림 시각은 이 파일이
-  아니라 alarm 명령으로 정한다(규칙은 ~/.dorm_menu/alarms 에 저장).
-  상주 모드가 돌고 있으면 alarm add/del 직후 SIGHUP으로 자동으로
-  다시 읽는다. 설정 파일을 고쳤을 때는 아래 명령으로 다시 읽게 한다.
+Android 앱을 로컬 웹 서버에 붙여 에뮬레이터에서 시험:
 
-    kill -HUP `cat ~/.dorm_menu/daemon.pid`
+```sh
+cd android
+./gradlew assembleDirectDebug -PbaseUrl=http://10.0.2.2:3000
+```
 
+## 배포
 
-4. 알림 방식
-------------
+### 웹
 
-  알림 규칙
-    "<오늘|내일> <아침|점심|저녁> <HH:MM>" 한 줄이 규칙 하나다.
-    매일 그 시각에 (그날 + 오늘/내일)의 그 메뉴를 알린다.
-      alarm add 내일 아침 21:00 surim   매일 밤 9시에 수림 내일 아침 메뉴
-      alarm add 오늘 점심 10:30 kb      매일 10시 30분에 KB 오늘 점심 메뉴
-    학사(kb|sunglim|surim)는 규칙마다 반드시 적는다.
+```sh
+web/deploy/hermes.sh
+```
 
-  상주 모드 (daemon)
-    fork, setsid로 터미널에서 떨어진 뒤, 규칙 중 가장 가까운 시각
-    까지 alarm()을 걸고 sigsuspend()로 잠든다.
-      SIGALRM          그 시각의 규칙들을 알리고 다음 시각을 계산
-      SIGHUP           설정과 규칙 다시 읽기
-      SIGINT, SIGTERM  종료 (atexit로 pid 파일 삭제)
-    같은 계정에서 두 번 실행되지 않는다.
+소스를 `hermes:~/apps/ssaltech-web` 로 올려 그곳에서 빌드하고, systemd 서비스 `ssaltech-web`(127.0.0.1:47190)을 다시 띄운 뒤 `/api/health` 로 확인한다. 공개 주소는 Cloudflare 터널 `ybkim-personal` 이 `dorm.ybkim.pe.kr` 로 연결한다.
 
-  내 PC로 받기 (Local/)
-    학교 서버는 내 PC로 먼저 연결할 수 없다. 그래서 PC가 서버에
-    물어보는 방식이다. PC의 작업 스케줄러가 규칙의 시각마다
-    ssh로 서버에 show 를 실행하고, 결과를 Windows 알림으로 띄운다.
-    PC가 꺼져 있던 시각의 알림은 켠 직후에 뜬다.
+### Android
 
-      Local\dorm.ps1 alarm add 내일 아침 21:00 surim
-                      서버에 규칙 등록 + Windows 작업 자동 등록
-      Local\dorm.ps1 alarm del 1     규칙 삭제 + 작업 자동 정리
-      Local\dorm-sync.ps1            서버 규칙과 PC 작업을 맞춤
-                      (로그인할 때와 5분마다 자동 실행. 서버에서
-                      직접 규칙을 바꿨을 때도 여기서 반영된다)
+빌드는 두 가지다.
 
-    사전 준비: PC에서 ssh comunix 가 비밀번호 없이 접속돼야 한다.
-    처음 한 번 dorm-sync.ps1 을 실행하면 동기화 작업이 등록된다.
+| flavor | 배포 | 업데이트 | 정확한 알람 권한 |
+|---|---|---|---|
+| `direct` | 웹에서 내려받는 APK | 앱 안 업데이트 (`web/public/app/version.json`) | `USE_EXACT_ALARM` |
+| `play` | Google Play AAB | Play 스토어 | `SCHEDULE_EXACT_ALARM` (사용자 허용) |
 
-  표시
-    utmpx(getutxent)에서 내 계정으로 로그인한 터미널을 모두 찾아
-    /dev/pts/N 을 open, write 한다. PuTTY 창에 벨과 함께 노란
-    글씨로 뜬다. 열린 터미널이 없으면 ~/.dorm_menu/daemon.log 에
-    남긴다. GUI가 있는 Linux면 notify-send도 함께 띄운다.
+```sh
+cd android
+./gradlew assembleDirectRelease   # → web/public/ssaltech.apk 로 복사
+./gradlew bundlePlayRelease       # → app/build/outputs/bundle/playRelease/app-play-release.aab
+```
 
-  next 명령은 "아직 끝나지 않은 가장 가까운 밥"을 고른다.
-  끝나는 시각은 생활관 식당 이용시간(학기) 기준이다.
-      평일  09:00 / 14:00 / 18:50
-      주말  09:00 / 13:30 / 18:30
+서명 키는 저장소 밖에 두고 `android/keystore.properties` 에 `storeFile`, `storePassword`, `keyAlias`, `keyPassword` 를 적는다. 두 flavor 는 같은 키로 서명하므로 APK 사용자도 Play 판으로 데이터를 그대로 두고 넘어갈 수 있다.
 
+APK 릴리스 순서:
 
-5. 만들어지는 파일
-------------------
+1. `android/app/build.gradle.kts` 의 `versionCode`·`versionName` 올리기
+2. `assembleDirectRelease` 후 APK 를 `web/public/ssaltech.apk` 로 복사
+3. `web/public/app/version.json` 의 `versionCode`·`versionName`·`sha256`·`size`·`notes`·`published` 맞추기
+4. 웹 배포. 켜져 있는 앱이 새 버전을 보고 업데이트 창을 띄운다
 
-    ~/.dorm_menu/<학사>-<월요일>.html   주 단위 원본 HTML
-    ~/.dorm_menu/daemon.pid            상주 모드 pid
-    ~/.dorm_menu/daemon.log            상주 모드 로그
-    ~/.dorm_menu/published.log         미등록이던 주가 처음 올라온
-                                       것을 본 시각 (게시 시점 관찰)
+## 운영
 
-  사이트에 부담을 주지 않으려고 저장된 식단을 먼저 쓴다.
-    - 다 올라온 주: 12시간 지나야 다시 받음
-    - 미등록 날이 있는 주: 3시간 지나야 다시 받음
-    - 지난 주: 다시 받지 않음
-    - 다음 주보다 먼 주: 요청하지 않음
-  받기에 실패하면 저장된 식단을 경고와 함께 보여 준다.
+- **상태 확인**: `GET /api/health` 가 출처(생활관 세 곳, 학교 메뉴판 둘, 테크노파크)마다 읽히는지 알려 준다. ybkim-hub 가 한 시간마다 보고 두 번 연속 실패하면 텔레그램으로 알린다.
+- **캐시**: 생활관 사이트 부담을 줄이려고 서버 프로세스 안에 식단을 둔다. 지난 주 7일, 다 올라온 주 12시간, 미등록 날이 있는 주 3시간. 학교 식당은 6시간(실패하면 10분).
+- **해마다 고칠 것**: 방학 기간 `VACATIONS`·공휴일 `HOLIDAYS`(`web/src/lib/menu.ts`), 천원의 아침밥 기간 `BREAKFAST_1000`(`web/src/lib/campus.ts`).
+- **로그**: `journalctl -u ssaltech-web` (hermes)
 
+## 개인정보
 
-6. 구조와 쓴 함수
------------------
+설정·별점·알림 규칙은 기기에만 저장한다. 서버는 익명 방문 통계와 웹 푸시 구독만 받는다. 자세한 내용은 [개인정보처리방침](https://dorm.ybkim.pe.kr/privacy)에 있다.
 
-  Source/main.c      명령 처리
-  Source/alarm.c     알림 규칙 저장과 alarm add/list/del
-                     fopen, fgets, rename, unlink, kill(SIGHUP)
-  Local/*.ps1        PC용 스크립트 (Windows 작업 스케줄러, 토스트)
-  Source/fetch.c     페이지 받기. 자식 프로세스가 받아 pipe로 전달,
-                     30초 제한
-                     pipe, fork, alarm, signal, sigprocmask, read,
-                     waitpid, _exit
-  Source/https.c     HTTPS POST
-                     getaddrinfo, socket, connect, read, write,
-                     close + BearSSL
-  Source/cache.c     주 단위 저장
-                     mkdir, stat(st_mtime), open, write, rename,
-                     unlink, fstat
-  Source/parse.c     <table class="chang"> 파싱 (문자열 함수)
-  Source/date.c      오늘, 이번 주, 이번 달 범위
-                     time, localtime, mktime, strftime
-  Source/config.c    설정 파일 읽기, 실행 파일 위치 찾기
-                     getenv, getpwuid, realpath, access, fopen,
-                     fgets
-  Source/notify.c    터미널 알림
-                     getutxent, open(O_NOCTTY|O_NONBLOCK), write,
-                     fork + execlp("notify-send")
-  Source/daemon.c    상주 모드
-                     fork, setsid, umask, chdir, dup2, sigaction,
-                     sigprocmask, alarm, sigsuspend, kill, atexit
-  Source/menu.h          공용 선언
-  Source/trust_anchor.h  사이트 인증서를 검증할 최상위 인증서
+## 사용한 오픈 소스
 
+- [BearSSL](https://bearssl.org/) 0.6 (MIT), C 프로그램의 TLS (`third_party/bearssl`)
+- [Pretendard](https://github.com/orioncactus/pretendard) (SIL OFL 1.1), 웹 글꼴
+- [Next.js](https://nextjs.org/), [React](https://react.dev/) (MIT)
 
-7. 왜 BearSSL을 넣었나
-----------------------
+## 문의
 
-  학교 서버(comunix, Solaris 11.3)의 OpenSSL 1.0.1p에는 ECDHE
-  암호 방식이 없다. 그런데 식단 사이트는 TLS 1.2에서
-  ECDHE-RSA-AES-GCM만 받는다. 그래서 서버의 curl은
-  "(35) SSL protocol error"로 실패한다.
-
-  ECDHE를 지원하는 작은 C TLS 라이브러리 BearSSL 0.6
-  (https://bearssl.org/, MIT 라이선스)을 third_party/bearssl 에
-  넣고 함께 빌드한다. 서버 인증서는 Source/trust_anchor.h 의
-  DigiCert Global Root G2로 검증한다.
-
-
-8. 사이트에서 확인한 것 (2026-11-18)
-------------------------------------
-
-  - 로그인, JavaScript 없이 HTML에 식단이 들어 있다.
-  - POST foodtype=..&year=..&month=..&day=.. 는 그 날짜부터 7일을
-    돌려준다 (그 날짜가 속한 주가 아님). 그래서 항상 월요일로
-    요청한다.
-  - 날짜 칸에는 일(日)만 있다. 연/월은 요청한 월요일에서 계산하고
-    칸의 일과 맞지 않으면 파싱 오류로 처리한다.
-  - 올라오지 않은 날은 칸에 "미등록"만 있다.
-  - 11/18(수) 저녁에 KB는 다음 주가 이미 올라와 있었고 수림은
-    미등록이었다. 학사마다 게시 시점이 다르다.
-
-
-9. 한계
--------
-
-  - 월간 보기는 지난 주부터 다음 주까지만 채워진다.
-    식단이 한 주씩 올라오기 때문이다.
-  - 식당 끝나는 시각은 학기 기준으로 고정돼 있다.
-  - 출력은 UTF-8이다. PuTTY 설정에서
-    Window > Translation > Remote character set 이 UTF-8이어야
-    한글이 보인다.
-
-
-10. 웹 앱과 Android 앱 (SsalTech)
----------------------------------
-
-  같은 기능을 휴대폰에서 쓰도록 만든 모바일 웹 앱과, 그 웹 앱을
-  띄우고 정한 시각에 알림을 울리는 Android 앱이다. C 코드(Source/)는
-  건드리지 않았고 사이트 요청·파싱 규칙(8절)을 TypeScript로 옮겼다.
-
-    https://dorm.ybkim.pe.kr       웹 앱 (설치형 웹 앱, 아이폰은 홈 화면에 추가)
-    https://dorm.ybkim.pe.kr/download/android   Android 앱 (내려받기 수를 센 뒤 ssaltech.apk 로)
-
-  web/  (Next.js, hermes 서버에서 next start. 2026-12-15 Vercel에서 옮김)
-    web/deploy/hermes.sh 가 배포한다: 소스를 hermes:~/apps/ssaltech-web 로 올리고 그곳에서
-    빌드한 뒤 systemd 서비스 ssaltech-web(127.0.0.1:47190, web/deploy/ssaltech-web.service)을
-    다시 띄운다. Cloudflare 터널 ybkim-personal 이 dorm.ybkim.pe.kr 로 내보낸다.
-    앞단 CDN 캐시가 없어 식단(주 단위)과 학교 식당 메뉴는 서버 프로세스 안에 아래 시간만큼 둔다
-    (src/lib/site.ts cachedWeek, api/campus). 응답의 Cache-Control 은 브라우저용으로 그대로 둔다.
-    src/lib/site.ts    생활관 사이트에서 주 단위로 받기 (항상 월요일)
-    src/lib/menu.ts    <table class="chang"> 파싱, 날짜 계산
-    src/app/api/menu   GET ?dorm=kb&date=YYYY-MM-DD → 그 주 7일
-                       다 올라온 주는 12시간 캐시
-    src/app/api/notify GET ?dorm&date&meal → 알림 제목·본문 한 끼
-                       이미 끝난 밥(퇴장 시각, 마감 알림은 입장 마감)이면 skip:
-                       늦게 울린 알림이 지난 메뉴를 띄우지 않는다. 시험 알림은 &test=1
-                       &kind=rate 는 별점 알림("점심 어땠어요?"): 그날 자정까지 유효
-    src/app/api/campus GET → 학교 식당 메뉴. ST:Table·ST:Dining 은 학교 메뉴판(Notion
-                       공개 페이지)의 컬렉션을 읽어 브랜드·메뉴·가격으로(src/lib/sources/notion.ts),
-                       테크노파크 식당은 서울테크노파크 게시판의 주간 식단표 이미지(가격 없음,
-                       src/lib/sources/technopark.ts). 출처마다 따로 실패한다. 6시간 캐시.
-    src/app/api/campus/image  GET ?no=8자리 → 테크노파크 식단표 이미지 중계(7일 캐시)
-    src/app/api/health GET → 출처마다 읽히는지(생활관 세 곳, 학교 메뉴판 둘, 테크노파크).
-                       hub 가 한 시간마다 보고 2회 연속 실패하면 텔레그램으로 알린다.
-    src/app/s/[dorm]/[date]/[meal]
-                       공유 링크. 메뉴마다 제목·OG 이미지를 만들고 사람은 앱으로 보낸다.
-                       story 는 인스타그램 스토리용 1080×1920 이미지.
-    src/app/opengraph-image.tsx, robots.ts, sitemap.ts
-                       검색·공유 미리보기. 첫 화면은 세 식당 오늘 식단을 서버에서 그린다.
-    src/ui/share.tsx   카카오톡(JS SDK, NEXT_PUBLIC_KAKAO_JS_KEY)·페이스북·X·인스타그램·
-                       링크 복사·더보기. Android 앱 안에서는 앱 공유 시트.
-    src/ui/webpush.ts  이 브라우저로 알림 받기. 구독과 규칙을 hub 서버에 올린다.
-    public/sw.js       앱 셸 캐시, 푸시 알림 표시·누르면 그 메뉴로 이동, 새 버전 토스트
-    src/ui/            휴대폰 화면 (오늘·식단·알림·알레르기·MY)
-    src/ui/desktop/    데스크톱 화면: 휴대폰 화면과 같은 탭(오늘·식단표·알림·알레르기·MY)을
-                       왼쪽 메뉴로 옮겼다. 식단표는 주간·월간 표 + 고른 메뉴 상세·별점,
-                       오늘은 다음 밥 인사말·세 끼·세 식당 비교. 움직임은
-                       desktop.css 의 wld* 키프레임이며 동작 줄이기 설정이면 끈다.
-                       폭 1024px 이상이면 데스크톱 화면, ?ui=mobile 또는
-                       ?ui=desktop 으로 고를 수 있다. Android 앱 안은 늘 휴대폰 화면.
-    알레르기는 사이트에 번호가 없어 메뉴 이름으로 짐작한다.
-    설정·별점·알림 규칙은 그 기기(localStorage)에만 저장한다.
-    식당 이용시간은 평일·방학 평일·주말(공휴일) 세 가지다(src/lib/menu.ts).
-    방학 기간 VACATIONS 와 공휴일 HOLIDAYS 는 생활관 학사일정을 보고
-    해마다 손으로 고친다. 방학 평일 끝나는 시각은 09:00 / 13:30 / 18:30.
-    학교 식당(ST:Table·ST:Dining·테크노파크·천원의 아침밥) 운영 시간은
-    src/lib/campus.ts 의 SPANS 에 학교 복지시설 안내를 옮겨 적었다. 방학은 생활관
-    VACATIONS 를 따라가서 학교 학기와 며칠 어긋날 수 있다. 천원의 아침밥 기간·가격은
-    BREAKFAST_1000 에 있고 해마다 학교 공지를 보고 고친다(지금은 2026년 12/18까지).
-    "지금 열린 식당"(오늘 탭·데스크톱 오늘)은 이 표와 지금 시각으로 영업 중·곧 열림·닫힘을 고른다.
-
-      cd web && npm install && npm run dev
-
-  android/  (Java, 외부 라이브러리 없음, minSdk 26)
-    MainActivity   WebView로 웹 앱을 띄운다
-    Bridge         웹 앱의 window.SsalTechNative (web/src/ui/native.ts)
-    Alarms         규칙마다 다음 시각을 AlarmManager 정확한 알람으로
-                   예약. 울릴 때 /api/notify 에서 메뉴를 받아 알림을
-                   띄우고 다음 시각을 다시 예약한다.
-    BootReceiver   재부팅·업데이트·시계 변경 뒤 다시 예약
-    Updater        켤 때(6시간마다) web/public/app/version.json 을 보고 새 버전이
-                   있으면 앱 안에서 받아 sha256 을 맞춘 뒤 설치 창을 띄운다.
-                   MY 탭에서 직접 확인·설치할 수 있다. 웹 배포판(direct)에만 있다.
-    알림은 중요도 높은 채널(menu-heads)이라 다른 앱처럼 화면 위에 뜬다.
-
-    빌드는 두 가지(product flavor)다.
-      direct  웹에서 내려받는 APK. 앱 안 업데이트, USE_EXACT_ALARM.
-      play    Play 스토어용 AAB. 앱 안 업데이트·설치 권한이 없고(업데이트는
-              Play 가 한다), 정확한 알람은 사용자가 허용하는
-              SCHEDULE_EXACT_ALARM 만 쓴다(Play 정책).
-
-      cd android && ./gradlew assembleDirectRelease
-      ./gradlew bundlePlayRelease  app/build/outputs/bundle/playRelease/app-play-release.aab
-      ./gradlew assembleDirectDebug -PbaseUrl=http://10.0.2.2:3000
-                                 에뮬레이터에서 로컬 웹 서버로 시험
-
-    서명 키는 저장소 밖에 둔다. android/keystore.properties 에
-    storeFile, storePassword, keyAlias, keyPassword 를 적으면
-    release 빌드에 쓰인다. 만든 direct APK는 web/public/ssaltech.apk 로
-    복사하고 web/public/app/version.json 의 versionCode·sha256·size 를
-    맞춘 뒤 웹과 함께 배포한다.
-
-  알림은 두 길로 울린다. Android 앱은 AlarmManager 로 기기에서, 웹은
-  hub 서버(ybkim-hub, hub.ybkim.pe.kr)가 규칙 시각에 웹 푸시를 보낸다.
-  아이폰 웹 푸시는 iOS 16.4 이상에서 홈 화면에 추가한 뒤에만 된다.
-  hub 는 방문·체류 시간·유입 경로·공유·APK 내려받기도 모으고,
-  admin.ybkim.pe.kr (Cloudflare Access 로 막음) 에서 볼 수 있다.
-  앱은 하루 한 번(바뀌면 바로) 켜진 알림 규칙 수와 받을 길(Android 앱 권한,
-  웹 푸시 구독, 없음)만 alarm_state 이벤트로 보낸다. hub 의 "리텐션·알림" 탭이
-  이걸로 알림 받는 사람 수와, 첫 방문 뒤 7~13일째에 다시 온 비율(7일 리텐션)을 센다.
-  MY(또는 첫 실행)에서 "생활관에 안 살아요"를 고르면 학교 식당 카드가 오늘 화면 맨 위로
-  오고, 앱은 하루 한 번 who 이벤트(dorm·campus)를 보낸다. 학교 식당 화면을 열면 campus
-  이벤트(from: home·desktop)를 하루 한 번 보낸다. hub "리텐션·알림" 탭이 이걸로 최근 7일
-  방문자 중 생활관에 안 사는 비율과 학교 식당을 연 사람을 센다.
-
-  첫 실행은 알림 고르기 → "시작하기"에서 바로 알림 권한을 묻고 구독까지 한다.
-  아이폰 Safari 는 홈 화면에 추가하는 순서를, 앱 안 브라우저(카톡 등)는 먼저
-  Safari 로 여는 순서를 보여 준다(src/ui/IosGuide.tsx).
-  별점 알림(알림 탭, 기본 꺼짐)은 고른 끼니 퇴장 시각에 "어땠어요?"를 보내고,
-  누르면 ?…&rate=1 로 그 밥 별점 창이 열린다. Android 앱은 1.2.7 부터 받는다.
+[yoobinkim06@gmail.com](mailto:yoobinkim06@gmail.com) 또는 [이슈](https://github.com/yoobinkim541/SsalTech/issues)
