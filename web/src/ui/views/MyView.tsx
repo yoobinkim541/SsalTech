@@ -192,6 +192,9 @@ export function MyView() {
         <button className="more" onClick={() => sheet(<ResetSheet />)}>
           이 기기 기록 지우기
         </button>
+        <a className="more" href="/privacy" style={{ textDecoration: "none" }}>
+          개인정보처리방침
+        </a>
       </div>
       <div className="lc st" style={st(3)}>
         <h3>기록</h3>

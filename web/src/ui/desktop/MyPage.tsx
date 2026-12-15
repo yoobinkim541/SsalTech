@@ -247,7 +247,9 @@ export function MyPage() {
                 </button>
               </li>
             </ul>
-            <p className="fine">식단을 그대로 옮겨 보여 주는 비공식 앱이에요. 알레르기는 메뉴 이름으로 짐작해요.</p>
+            <p className="fine">
+              식단을 그대로 옮겨 보여 주는 비공식 앱이에요. 알레르기는 메뉴 이름으로 짐작해요. <a href="/privacy">개인정보처리방침</a>
+            </p>
           </section>
         </div>
       </div>
