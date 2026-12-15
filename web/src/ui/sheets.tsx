@@ -27,7 +27,7 @@ import { track } from "@/lib/track";
 import { AL, dishes, favorites, hits, useDay, useWeeks, type AppState } from "./store";
 import { Ico, Icon, Mascot, RateBlock, st, useBannerGo, type Banner } from "./kit";
 
-export const REPO_URL = "https://github.com/JustForLabor/DormitoryMenuAlert";
+export const REPO_URL = "https://github.com/yoobinkim541/SsalTech";
 const KST_TIME = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 /** 이번 주 앞뒤 한 주씩 (검색·알레르기·소식이 보는 범위) */
