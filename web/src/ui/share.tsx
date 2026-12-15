@@ -27,7 +27,7 @@ export function shareTitle(meal: ShareMeal): string {
 }
 
 export function shareUrl(meal: ShareMeal, net: string): string {
-  const u = new URL(`https://dorm.ybkim.pe.kr/s/${meal.dorm}/${meal.date}/${meal.meal}`);
+  const u = new URL(`https://ssaltech.ybkim.pe.kr/s/${meal.dorm}/${meal.date}/${meal.meal}`);
   u.searchParams.set("utm_source", net);
   u.searchParams.set("utm_medium", "share");
   return u.href;
@@ -133,7 +133,7 @@ async function shareKakao(meal: ShareMeal, toast: (m: string) => void) {
         title,
         description: meal.text || "서울과기대 생활관 식단",
         // ?v= 는 opengraph-image.tsx 의 판 번호. 카카오톡은 같은 주소의 이미지를 오래 캐시한다.
-        imageUrl: `https://dorm.ybkim.pe.kr/s/${meal.dorm}/${meal.date}/${meal.meal}/opengraph-image?v=2`,
+        imageUrl: `https://ssaltech.ybkim.pe.kr/s/${meal.dorm}/${meal.date}/${meal.meal}/opengraph-image?v=2`,
         // 크기를 안 주면 카카오톡이 정사각형으로 잘라 가운데만 보인다.
         imageWidth: 1200,
         imageHeight: 630,

@@ -16,6 +16,8 @@ export type PushPhase = "unsupported" | "ios-install" | "ios-old" | "default" | 
 
 interface Stored {
   endpoint: string;
+  /** 예전 주소(dorm.ybkim.pe.kr)에서 만든 구독이면 그 호스트. 그 주소의 서비스 워커가 계속 받아 띄운다. */
+  from?: string;
 }
 
 const readStored = (): Stored | null => {
@@ -95,6 +97,7 @@ export async function detectPhase(): Promise<PushPhase> {
       saveStored(sub.endpoint);
       return "subscribed";
     }
+    if (readStored()?.from) return "subscribed";
   } catch {
     /* 구독 조회 실패는 권한 상태로 떨어진다 */
   }
@@ -182,6 +185,11 @@ export async function subscribePush(alarms: readonly Alarm[]): Promise<void> {
     body: JSON.stringify({ subscription: sub.toJSON(), alarms, platform: pushPlatform(), ua: navigator.userAgent }),
   });
   if (!posted.ok) throw new Error("hub");
+  // 예전 주소의 구독이 남아 있으면 허브에서 지워 같은 알림이 두 번 오지 않게 한다.
+  const legacy = readStored();
+  if (legacy?.from && legacy.endpoint !== sub.endpoint) {
+    await hub("/push/unsubscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: legacy.endpoint }) }).catch(() => undefined);
+  }
   saveStored(sub.endpoint);
   track("push_subscribe", { platform: pushPlatform() });
   void reportAlarms();

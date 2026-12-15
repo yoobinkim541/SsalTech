@@ -47,7 +47,7 @@ export function HomeCard({ moa }: { moa: string }) {
         <div style={{ display: "flex", marginTop: 18, fontSize: 68, lineHeight: 1.15 }}>서울과기대</div>
         <div style={{ display: "flex", fontSize: 68, lineHeight: 1.15 }}>생활관 식단</div>
         <div style={{ display: "flex", marginTop: 26, fontSize: 30, color: "#4B4F58" }}>KB학사 · 성림학사 · 수림학사</div>
-        <div style={{ display: "flex", marginTop: 10, fontSize: 26, color: "#F0502E" }}>dorm.ybkim.pe.kr</div>
+        <div style={{ display: "flex", marginTop: 10, fontSize: 26, color: "#F0502E" }}>ssaltech.ybkim.pe.kr</div>
       </div>
       <div style={{ display: "flex", flex: 1, justifyContent: "center" }}>
         <img src={moa} width={300} height={300} alt="" />
@@ -145,7 +145,7 @@ export function StoryCard({ view, moa }: { view: MealView; moa: string }) {
           <div style={{ display: "flex", fontSize: 44 }}>{clip(view.body, 40)}</div>
         )}
       </div>
-      <div style={{ display: "flex", justifyContent: "center", fontSize: 36, color: "#fff" }}>dorm.ybkim.pe.kr</div>
+      <div style={{ display: "flex", justifyContent: "center", fontSize: 36, color: "#fff" }}>ssaltech.ybkim.pe.kr</div>
     </div>
   );
 }

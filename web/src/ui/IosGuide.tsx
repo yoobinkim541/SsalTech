@@ -4,7 +4,7 @@
 // 에브리타임·카카오톡 같은 앱 안 브라우저에서는 "홈 화면에 추가"가 없어 Safari로 먼저 옮겨야 한다.
 import { iosInAppBrowser } from "./webpush";
 
-const APP_URL = "https://dorm.ybkim.pe.kr/";
+const APP_URL = "https://ssaltech.ybkim.pe.kr/";
 
 export function IosGuide({ toast }: { toast: (m: string) => void }) {
   const inApp = iosInAppBrowser();

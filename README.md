@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://dorm.ybkim.pe.kr">웹 앱</a> ·
-  <a href="https://dorm.ybkim.pe.kr/download/android">Android APK</a> ·
-  <a href="https://dorm.ybkim.pe.kr/privacy">개인정보처리방침</a>
+  <a href="https://ssaltech.ybkim.pe.kr">웹 앱</a> ·
+  <a href="https://ssaltech.ybkim.pe.kr/download/android">Android APK</a> ·
+  <a href="https://ssaltech.ybkim.pe.kr/privacy">개인정보처리방침</a>
 </p>
 
 <p align="center">
@@ -33,9 +33,9 @@
 
 | 기기 | 방법 | 알림 |
 |---|---|---|
-| Android | [APK 내려받기](https://dorm.ybkim.pe.kr/download/android). Google Play 출시 준비 중 | 앱이 기기에서 정확한 시각에 울림 |
+| Android | [APK 내려받기](https://ssaltech.ybkim.pe.kr/download/android). Google Play 출시 준비 중 | 앱이 기기에서 정확한 시각에 울림 |
 | iPhone (iOS 16.4+) | Safari에서 열고 공유 → 홈 화면에 추가 | 웹 푸시 |
-| PC·그 밖의 브라우저 | [dorm.ybkim.pe.kr](https://dorm.ybkim.pe.kr) | 웹 푸시 |
+| PC·그 밖의 브라우저 | [ssaltech.ybkim.pe.kr](https://ssaltech.ybkim.pe.kr) | 웹 푸시 |
 
 ## 구조
 
@@ -93,7 +93,7 @@ cd android
 web/deploy/hermes.sh
 ```
 
-소스를 `hermes:~/apps/ssaltech-web` 로 올려 그곳에서 빌드하고, systemd 서비스 `ssaltech-web`(127.0.0.1:47190)을 다시 띄운 뒤 `/api/health` 로 확인한다. 공개 주소는 Cloudflare 터널 `ybkim-personal` 이 `dorm.ybkim.pe.kr` 로 연결한다.
+소스를 `hermes:~/apps/ssaltech-web` 로 올려 그곳에서 빌드하고, systemd 서비스 `ssaltech-web`(127.0.0.1:47190)을 다시 띄운 뒤 `/api/health` 로 확인한다. 공개 주소는 Cloudflare 터널 `ybkim-personal` 이 `ssaltech.ybkim.pe.kr` 로 연결한다. 예전 주소 `dorm.ybkim.pe.kr` 도 같은 서비스가 응답한다: 이미 깔린 Android 앱과 API 호출은 그대로 쓰고, 브라우저로 연 사람은 기기 설정을 들고 새 주소로 옮겨 간다(`web/src/lib/domain.ts`).
 
 ### Android
 
@@ -128,7 +128,7 @@ APK 릴리스 순서:
 
 ## 개인정보
 
-설정·별점·알림 규칙은 기기에만 저장한다. 서버는 익명 방문 통계와 웹 푸시 구독만 받는다. 자세한 내용은 [개인정보처리방침](https://dorm.ybkim.pe.kr/privacy)에 있다.
+설정·별점·알림 규칙은 기기에만 저장한다. 서버는 익명 방문 통계와 웹 푸시 구독만 받는다. 자세한 내용은 [개인정보처리방침](https://ssaltech.ybkim.pe.kr/privacy)에 있다.
 
 ## 사용한 오픈 소스
 
