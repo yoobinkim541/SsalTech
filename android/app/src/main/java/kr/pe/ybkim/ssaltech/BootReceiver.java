@@ -10,7 +10,7 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         Context app = context.getApplicationContext();
         Alarms.scheduleAll(app);
-        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction()) && Updater.consumeReopen(app)) {
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction()) && Store.consumeReopen(app)) {
             app.startActivity(new Intent(app, MainActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
         }

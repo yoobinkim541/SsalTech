@@ -3,12 +3,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- 정한 시각 알림: Android 13+ 는 USE_EXACT_ALARM(설치 시 허용), 12 이하는 SCHEDULE_EXACT_ALARM -->
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    <uses-permission
-        android:name="android.permission.SCHEDULE_EXACT_ALARM"
-        android:maxSdkVersion="32" />
+    <!-- 정확한 알람·앱 안 업데이트 권한은 스토어별로 다르다: src/direct, src/play 의 AndroidManifest.xml -->
 
     <!-- 공유를 인스타그램으로 바로 보내려면 설치돼 있는지 알아야 한다 (Android 11+ 패키지 가시성) -->
     <queries>
@@ -70,10 +65,6 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
-
-        <receiver
-            android:name=".InstallReceiver"
-            android:exported="false" />
 
         <provider
             android:name=".ShareProvider"

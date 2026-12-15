@@ -5,10 +5,12 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -16,27 +18,28 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.net.URISyntaxException;
 
 /**
  * SsalTech 웹 앱(BuildConfig.BASE_URL)을 띄우는 WebView 껍데기. 화면은 웹과 같고,
- * 이 앱이 더하는 것은 정한 시각 알림(Alarms)과 앱 안 업데이트(Updater)다.
+ * 이 앱이 더하는 것은 정한 시각 알림(Alarms)과, 웹 배포판(direct)만의 앱 안 업데이트(Store)다.
  * 웹 앱은 window.SsalTechNative 가 있으면 앱 안이라고 본다.
  */
 public class MainActivity extends Activity {
     static final String EXTRA_PATH = "path";
-    /** 디버그 빌드만 읽는다. 릴리스는 Updater 가 이 값을 버린다. */
-    static final String EXTRA_UPDATE_MANIFEST = "update_manifest";
     private static final String NATIVE_EVENT = "window.dispatchEvent(new Event('ssaltech-native'))";
     private WebView web;
+    /** Android 15+ 에서만 있는, 시스템 바 여백을 주는 틀 */
+    private FrameLayout frame;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        applyDebugUpdateOverride(getIntent());
+        Store.onIntent(this, getIntent());
         Alarms.ensureChannel(this);
         web = new WebView(this);
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true);
@@ -48,7 +51,7 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setUserAgentString(s.getUserAgentString() + " SsalTech/" + BuildConfig.VERSION_NAME);
-        web.addJavascriptInterface(new Bridge(this), "SsalTechNative");
+        web.addJavascriptInterface(Store.bridge(this), "SsalTechNative");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -62,13 +65,32 @@ public class MainActivity extends Activity {
             }
         });
         web.setDownloadListener((url, ua, cd, mime, len) -> openOutside(Uri.parse(url)));
-        setContentView(web);
+        setContentView(withSystemBarInsets(web));
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(urlFor(getIntent()));
         // 앱을 처음 열 때도 저장된 규칙을 다시 건다(설치 직후·강제 종료 뒤).
         new Thread(() -> Alarms.scheduleAll(getApplicationContext()), "ssaltech-schedule").start();
-        Updater.attach(this);
-        Updater.onLaunch(this);
+        Store.onLaunch(this);
+    }
+
+    /**
+     * Android 15+ 는 targetSdk 35 이상 앱을 시스템 바 뒤까지 그린다(edge-to-edge 강제, 36 부터 끌 수 없음).
+     * 웹 화면이 상태 표시줄·내비게이션 바·키보드에 가리지 않게 그만큼 안쪽 여백을 준다.
+     * 여백 자리는 틀의 바탕색이 보이므로 applyTheme 가 그 색도 바꾼다.
+     */
+    private View withSystemBarInsets(View content) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return content;
+        frame = new FrameLayout(this);
+        frame.setBackgroundColor(getColor(R.color.bg));
+        frame.addView(content, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        frame.setOnApplyWindowInsetsListener((v, insets) -> {
+            Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime()
+                    | WindowInsets.Type.displayCutout());
+            v.setPadding(i.left, i.top, i.right, i.bottom);
+            return WindowInsets.CONSUMED;
+        });
+        return frame;
     }
 
     /** 웹 테마(native.ts setTheme)에 맞춰 상태 표시줄·내비게이션 바와 WebView 바탕색을 바꾼다. */
@@ -78,6 +100,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(bg);
         getWindow().setNavigationBarColor(dark ? bg : Color.WHITE);
         web.setBackgroundColor(bg);
+        if (frame != null) frame.setBackgroundColor(bg);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
             WindowInsetsController c = getWindow().getInsetsController();
@@ -95,17 +118,11 @@ public class MainActivity extends Activity {
         return BuildConfig.BASE_URL + (path != null && path.startsWith("/") ? path : "/");
     }
 
-    private void applyDebugUpdateOverride(Intent intent) {
-        if (!BuildConfig.DEBUG || intent == null) return;
-        String u = intent.getStringExtra(EXTRA_UPDATE_MANIFEST);
-        if (u != null) Updater.setDebugManifest(u);
-    }
-
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        applyDebugUpdateOverride(intent);
+        Store.onIntent(this, intent);
         if (intent.hasExtra(EXTRA_PATH)) web.loadUrl(urlFor(intent));
     }
 
@@ -191,8 +208,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        Updater.attach(this);
-        Updater.onResume(this);
+        Store.onResume(this);
         if (web != null) notifyWeb();
     }
 

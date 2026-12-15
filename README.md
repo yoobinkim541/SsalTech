@@ -266,16 +266,23 @@ dorm-menu : 서울과기대 생활관 식단 알리미
     BootReceiver   재부팅·업데이트·시계 변경 뒤 다시 예약
     Updater        켤 때(6시간마다) web/public/app/version.json 을 보고 새 버전이
                    있으면 앱 안에서 받아 sha256 을 맞춘 뒤 설치 창을 띄운다.
-                   MY 탭에서 직접 확인·설치할 수 있다.
+                   MY 탭에서 직접 확인·설치할 수 있다. 웹 배포판(direct)에만 있다.
     알림은 중요도 높은 채널(menu-heads)이라 다른 앱처럼 화면 위에 뜬다.
 
-      cd android && ./gradlew assembleRelease
-      ./gradlew assembleDebug -PbaseUrl=http://10.0.2.2:3000
+    빌드는 두 가지(product flavor)다.
+      direct  웹에서 내려받는 APK. 앱 안 업데이트, USE_EXACT_ALARM.
+      play    Play 스토어용 AAB. 앱 안 업데이트·설치 권한이 없고(업데이트는
+              Play 가 한다), 정확한 알람은 사용자가 허용하는
+              SCHEDULE_EXACT_ALARM 만 쓴다(Play 정책).
+
+      cd android && ./gradlew assembleDirectRelease
+      ./gradlew bundlePlayRelease  app/build/outputs/bundle/playRelease/app-play-release.aab
+      ./gradlew assembleDirectDebug -PbaseUrl=http://10.0.2.2:3000
                                  에뮬레이터에서 로컬 웹 서버로 시험
 
     서명 키는 저장소 밖에 둔다. android/keystore.properties 에
     storeFile, storePassword, keyAlias, keyPassword 를 적으면
-    release 빌드에 쓰인다. 만든 APK는 web/public/ssaltech.apk 로
+    release 빌드에 쓰인다. 만든 direct APK는 web/public/ssaltech.apk 로
     복사하고 web/public/app/version.json 의 versionCode·sha256·size 를
     맞춘 뒤 웹과 함께 배포한다.
 

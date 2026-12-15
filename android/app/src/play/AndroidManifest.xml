@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play 스토어판(AAB): 업데이트는 Play 가 맡는다. USE_EXACT_ALARM 은 알람·캘린더 앱 전용이라
+     사용자가 설정에서 허용하는 SCHEDULE_EXACT_ALARM 만 쓴다(Android 14+ 는 기본 꺼짐, 웹이 허용 안내를 띄운다). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+</manifest>

@@ -30,10 +30,10 @@ import org.json.JSONObject;
  * 웹 앱의 window.SsalTechNative (web/src/ui/native.ts). JavaBridge 스레드에서 불리므로
  * 화면을 건드리는 일은 UI 스레드로 넘긴다.
  */
-final class Bridge {
+class Bridge {
     static final int REQ_NOTIFY = 1;
     private static final String K_ASKED = "asked_notify";
-    private final MainActivity activity;
+    final MainActivity activity;
 
     Bridge(MainActivity activity) {
         this.activity = activity;
@@ -179,21 +179,6 @@ final class Bridge {
             activity.runOnUiThread(() -> activity.startActivity(send));
         }, "ssaltech-share").start();
         return true;
-    }
-
-    @JavascriptInterface
-    public String update() {
-        return Updater.statusJson();
-    }
-
-    @JavascriptInterface
-    public void checkUpdate() {
-        Updater.check(activity, true);
-    }
-
-    @JavascriptInterface
-    public void startUpdate() {
-        activity.runOnUiThread(() -> Updater.startUpdate(activity));
     }
 
     /** 웹이 즐겨찾기 알림 규칙(kind "fav")을 넘겨도 되는지 알아보는 표시. */
