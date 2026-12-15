@@ -6,6 +6,30 @@ const CACHE_S = 600;
 const norm = (s: string) => s.replace(/\s+/g, "");
 
 /**
+ * Play 비공개 테스트 모집 안내를 정한 시간 동안 Android 앱 알림 본문 끝에 붙인다(서버가 직접 보내는 알림이 없어서).
+ * 앱의 HttpURLConnection 은 UA 에 Dalvik 을 쓰고, 웹 푸시 서버(허브)는 쓰지 않으므로 웹·아이폰 사람은 받지 않는다.
+ * 같은 URL 이라도 UA 에 따라 답이 다르므로 이 시간에는 CDN 캐시를 끈다. 시간이 지나면 저절로 꺼진다.
+ */
+const RECRUIT_NOTE = {
+  from: Date.parse("2026-12-16T06:00:00+09:00"),
+  to: Date.parse("2026-12-16T11:00:00+09:00"),
+  text: "\n\nSsalTech가 Google Play 정식 등록을 준비하고 있어요. 앱을 열어 테스터로 참여해 주시면 더 좋은 서비스가 되도록 노력하겠습니다!",
+};
+const recruitWindow = (now: number) => now >= RECRUIT_NOTE.from && now < RECRUIT_NOTE.to;
+
+/** 모집 시간 안에는 Android 앱 요청의 알림 본문에 안내를 붙이고, 모든 응답의 캐시를 끈다. */
+function withRecruit(res: Response, req: Request, now: number): Promise<Response> | Response {
+  if (!recruitWindow(now)) return res;
+  const app = /Dalvik/.test(req.headers.get("user-agent") ?? "");
+  return res
+    .json()
+    .then((j: { body?: string; skip?: boolean }) => {
+      if (app && !j.skip && typeof j.body === "string") j.body += RECRUIT_NOTE.text;
+      return Response.json(j, { status: res.status, headers: { "Cache-Control": "no-store" } });
+    });
+}
+
+/**
  * GET /api/notify?dorm=kb&date=2026-11-27&meal=breakfast → { title, body, until }
  * GET /api/notify?dorm=kb&date=2026-11-27&fav=제육볶음&fav=떡갈비 → 그날 아직 안 끝난 끼니에 즐겨찾기 메뉴가 있으면
  *   { title, body, meal, until }, 없으면 { skip: true }.
@@ -19,6 +43,10 @@ const norm = (s: string) => s.replace(/\s+/g, "");
  * until 은 그 알림이 의미 있는 마지막 순간(epoch ms)이라 웹 푸시 TTL 을 여기에 맞춘다.
  */
 export async function GET(req: Request) {
+  return withRecruit(await notify(req), req, Date.now());
+}
+
+async function notify(req: Request) {
   const q = new URL(req.url).searchParams;
   const dorm = q.get("dorm");
   const date = q.get("date");
