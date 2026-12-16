@@ -209,7 +209,7 @@ export function MyView() {
         </button>
       </div>
       <p className="foot">
-        SsalTech {app ? `Android ${app.version()}` : "웹"} · 학생이 만든 비공식 앱
+        SsalTech {app ? `Android ${app.version()}` : "웹"}
         <br />
         <a href={REPO_URL} target="_blank" rel="noreferrer">
           소스 코드

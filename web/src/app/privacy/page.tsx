@@ -24,8 +24,8 @@ export default function PrivacyPage() {
         <p className={styles.meta}>시행일 {UPDATED}</p>
 
         <p>
-          SsalTech(이하 &ldquo;서비스&rdquo;)는 서울과학기술대학교 생활관 식단을 보여 주고 정한 시각에 메뉴 알림을 보내는 비공식
-          웹 사이트(ssaltech.ybkim.pe.kr)와 Android 앱입니다. 학교와 관계없이 개인이 운영합니다. 서비스는 회원 가입이 없고 이름·전화번호·이메일·위치
+          SsalTech(이하 &ldquo;서비스&rdquo;)는 서울과학기술대학교 생활관 식단을 보여 주고 정한 시각에 메뉴 알림을 보내는
+          웹 사이트(ssaltech.ybkim.pe.kr)와 Android 앱입니다. 개인이 운영합니다. 서비스는 회원 가입이 없고 이름·전화번호·이메일·위치
           같은 개인을 직접 알아보는 정보를 받지 않습니다. 아래는 서비스가 처리하는 정보 전부입니다.
         </p>
 

@@ -333,7 +333,7 @@ export function HomeView() {
           식단 출처: 서울과학기술대학교 생활관 홈페이지
           {fetched && ` · ${fetched.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} 확인`}
           <br />
-          SsalTech · 학생이 만든 비공식 앱
+          SsalTech
         </p>
       </Fragment>
     </PullToRefresh>

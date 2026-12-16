@@ -500,11 +500,10 @@ export function DataSheet() {
         </div>
       ))}
       <p className="sub" style={{ marginTop: 8 }}>
-        SsalTech는 학생이 만든 비공식 앱이에요. 정확한 식단은{" "}
+        식단 원문:{" "}
         <a href={SITE_URL} target="_blank" rel="noreferrer">
           생활관 홈페이지
         </a>
-        를 확인해 주세요.
       </p>
     </>
   );

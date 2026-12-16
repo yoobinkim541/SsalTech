@@ -7,7 +7,7 @@ import "@/ui/campus.css";
 import { MOVE_SCRIPT } from "@/lib/domain";
 import { THEME_BG, THEME_SCRIPT } from "@/lib/theme";
 
-const DESCRIPTION = "서울과학기술대학교 생활관(KB·성림·수림학사) 식단을 주간·월간으로 보고, 알레르기 메뉴를 짚고, 정한 시각에 메뉴 알림을 받는 비공식 앱.";
+const DESCRIPTION = "서울과학기술대학교 생활관(KB·성림·수림학사) 식단을 주간·월간으로 보고, 알레르기 메뉴를 짚고, 정한 시각에 메뉴 알림을 받는 앱.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ssaltech.ybkim.pe.kr"),
