@@ -22,7 +22,7 @@ async function check(id: string, run: () => Promise<number>): Promise<SourceHeal
 export async function GET() {
   const monday = mondayOf(kstToday());
   const sources = await Promise.all([
-    ...DORMS.map((d) => check(`dorm:`, async () => {
+    ...DORMS.map((d) => check(`dorm:${d.id}`, async () => {
       // 캐시에서 읽는다: 한 시간마다 오는 점검이 생활관 사이트를 직접 부르지 않게.
       const h = await weekHealth(d.id, monday);
       if (h.error) throw new Error(h.error);
