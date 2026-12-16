@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DORMS, MEAL_NAME, dormOf, kstToday, mainDish, menuItems, mondayOf, shortDate, weekday, type Dorm, type Ymd } from "@/lib/menu";
-import { fetchWeek } from "@/lib/site";
+import { cachedWeek } from "@/lib/site";
 import { ClientPage } from "@/ui/client-page";
 
 export const revalidate = 600;
@@ -9,7 +9,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 async function todayMenu(dorm: Dorm, monday: Ymd, date: Ymd) {
   try {
-    const week = await fetchWeek(dorm, monday, { revalidate: 600 });
+    const week = await cachedWeek(dorm, monday);
     const day = week.days[(weekday(date) + 6) % 7];
     if (!day?.registered) return { dorm, note: "아직 식단이 올라오지 않았어요", meals: [] as { name: string; dish: string; items: string[] }[] };
     return {

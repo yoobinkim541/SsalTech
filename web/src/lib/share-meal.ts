@@ -1,6 +1,6 @@
 // 공유 랜딩·OG 이미지가 함께 쓰는 메뉴 조회. 잘못된 주소만 거절하고, 식단이 없어도 제목은 만든다.
 import { MEAL_NAME, dormOf, isDorm, isMeal, isYmd, mainDish, menuItems, mondayOf, shortDate, weekday, type Dorm, type Meal, type Ymd } from "./menu";
-import { fetchWeek } from "./site";
+import { cachedWeek } from "./site";
 
 export interface MealView {
   dorm: Dorm;
@@ -23,7 +23,7 @@ export async function loadMealView(dorm: string, date: string, meal: string): Pr
   let registered = false;
   let failed = false;
   try {
-    const week = await fetchWeek(dorm, mondayOf(date), { revalidate: 600 });
+    const week = await cachedWeek(dorm, mondayOf(date));
     const day = week.days[(weekday(date) + 6) % 7];
     registered = !!day?.registered;
     text = registered ? day.meals[meal] : "";

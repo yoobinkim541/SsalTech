@@ -9,6 +9,7 @@ User=ubuntu
 Group=ubuntu
 WorkingDirectory=/home/ubuntu/apps/ssaltech-web
 Environment=NODE_ENV=production
+Environment=SSALTECH_CACHE_DIR=/home/ubuntu/apps/ssaltech-web-cache
 Environment=PATH=/home/ubuntu/apps/ssaltech-web/node/bin:/usr/bin:/bin
 ExecStart=/home/ubuntu/apps/ssaltech-web/node/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 47190
 Restart=always

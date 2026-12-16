@@ -1,6 +1,6 @@
 import type { SourceHealth } from "@/lib/campus";
 import { DORMS, kstToday, mondayOf } from "@/lib/menu";
-import { fetchWeek } from "@/lib/site";
+import { weekHealth } from "@/lib/site";
 import { fetchBrandMenu } from "@/lib/sources/notion";
 import { fetchTechnopark } from "@/lib/sources/technopark";
 
@@ -17,12 +17,17 @@ async function check(id: string, run: () => Promise<number>): Promise<SourceHeal
 
 /**
  * GET /api/health → 식단 출처마다 지금 받아 읽히는지. hub 가 한 시간마다 보고, 사이트 구조가 바뀌면 관리 화면에 알린다.
- * 생활관은 이번 주 7일이 파싱되면(미등록이어도) 성공으로 본다. 사이트 부담을 줄이려고 CDN에 5분 둔다.
+ * 생활관은 서버 캐시(lib/site.ts)의 이번 주 7일이 파싱돼 있고 마지막 다시 받기가 실패하지 않았으면 성공으로 본다.
  */
 export async function GET() {
   const monday = mondayOf(kstToday());
   const sources = await Promise.all([
-    ...DORMS.map((d) => check(`dorm:${d.id}`, async () => (await fetchWeek(d.id, monday)).days.length)),
+    ...DORMS.map((d) => check(`dorm:`, async () => {
+      // 캐시에서 읽는다: 한 시간마다 오는 점검이 생활관 사이트를 직접 부르지 않게.
+      const h = await weekHealth(d.id, monday);
+      if (h.error) throw new Error(h.error);
+      return h.days;
+    })),
     check("sttable", async () => (await fetchBrandMenu("sttable")).brands.reduce((n, b) => n + b.items.length, 0)),
     check("stdining", async () => (await fetchBrandMenu("stdining")).brands.reduce((n, b) => n + b.items.length, 0)),
     check("technopark", async () => (await fetchTechnopark()) && 1),
